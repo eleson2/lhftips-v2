@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "suggestions": {
+    "koopa|anton levtchi+johan larsson+julien gauthier+kieffer bellows": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "",
+      "rejected": {
+        "player": "Johan Larsson",
+        "confidence": 0.9,
+        "reasoning": "The user's guess 'Koopa' is likely a nickname for Larsson, as it starts with the same letters as Johan Larsson. This is a common Swedish hockey nickname form, where the ending is replaced with a vowel"
+      },
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:50:57.790Z"
+    },
+    "lindberg|hudson fasching+jonathan pudas+mikkel aagaard+par lindholm+pontus johansson+valtteri puustinen": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "The user's guess, 'Lindberg', starts with 'Li', which is the same as Lindholm. This is a standard nickname form, where the ending is replaced with '-berg'.",
+      "rejected": null,
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:51:59.680Z"
+    },
+    "linus olund|anton levtchi+johan larsson+julien gauthier+kieffer bellows": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "",
+      "rejected": {
+        "player": "Johan Larsson",
+        "confidence": 0.9,
+        "reasoning": "The user's guess, 'Linus Ölund', starts with 'L', which is the same as Johan Larsson. This is a standard nickname form, where the surname is replaced with -an. Therefore, the user likely meant Johan '"
+      },
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:50:30.537Z"
+    },
+    "lodin|christoffer jansson+jack berglund+joona koppanen": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "",
+      "rejected": {
+        "player": "Jack Berglund",
+        "confidence": 0.9,
+        "reasoning": "The user's guess 'Lodin' starts with 'L', which is the same as the first letter of the surname 'Berglund' in option 0. This is a standard Swedish hockey nickname form, where the surname is kept and a "
+      },
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:53:08.761Z"
+    },
+    "ponta|anton levtchi+johan larsson+julien gauthier+kieffer bellows": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "",
+      "rejected": {
+        "player": "Johan Larsson",
+        "confidence": 0.9,
+        "reasoning": "The user's guess 'ponta' starts with 'P', but none of the options do. However, option 2, Johan Larsson, starts with 'J', but 'ponta' starts with 'P', which is close to 'J'. But more importantly, 'pont"
+      },
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:51:30.898Z"
+    },
+    "shinni|brian oneill+filip eriksson": {
+      "player": null,
+      "candidateIndex": null,
+      "confidence": 0,
+      "reasoning": "",
+      "rejected": {
+        "player": "Filip Eriksson",
+        "confidence": 0.9,
+        "reasoning": "The user's guess 'Shinni' starts with 'Sh', which is the same as the first letter of the surname 'Shinni' is likely a nickname for. The most common nickname form in Swedish hockey is to replace the -n"
+      },
+      "model": "llama3.1:8b",
+      "askedAt": "2026-11-16T20:52:34.293Z"
+    }
+  }
+}

@@ -7,11 +7,11 @@ import {
 } from '../db/queries.js';
 import { beginTransaction, commit, rollback } from '../db/database.js';
 import { calculateScore } from '../utils/scoring.js';
-import { matchScorer } from '../utils/player-matcher.js';
+import { matchScorer, isKnownPlayer } from '../utils/player-matcher.js';
 import { loadRegistry, saveRegistry, learnVariation } from '../utils/player-registry.js';
 import { ReviewCollector, REVIEW } from '../utils/review.js';
 import { loadVerdicts, findVerdict, verdictOverride } from '../utils/scorer-verdicts.js';
-import { CONFIDENT, scorerCandidates } from '../utils/scorer-cases.js';
+import { CONFIDENT, scorerCandidates, seasonScorers } from '../utils/scorer-cases.js';
 
 /**
  * Calculate scores command handler
@@ -55,6 +55,8 @@ export async function calculateScores(options = {}) {
   const review = new ReviewCollector();
   const registry = loadRegistry(); // for auto-learning confident scorer spellings
   const verdicts = loadVerdicts(); // human judgement on scorers — overrides the matcher
+  const knownScorers = await seasonScorers(); // identifies opponents the registry lacks
+  let missedCount = 0;
 
   // One transaction around the whole pass. Without it every upsertScore exports
   // the entire database to disk (see prepare().run in db/database.js), which is
@@ -91,13 +93,13 @@ export async function calculateScores(options = {}) {
           })
         : { verdict: null, stale: false };
 
-      const scores = calculateScore(guess, match, scorerNames, verdictOverride(found.verdict));
+      const scores = calculateScore(guess, match, scorerNames, verdictOverride(found.verdict), knownScorers);
       if (found.verdict) verdictCount++;
 
       // Scorer review + conservative auto-learning. Only relevant when the user
       // named a scorer and the game was actually played with known scorers.
       if (guess.predicted_scorer && scorerNames.length > 0) {
-        const sm = matchScorer(guess.predicted_scorer, scorerNames);
+        const sm = matchScorer(guess.predicted_scorer, scorerNames, knownScorers);
         const detail = `guessed "${guess.predicted_scorer}", actual: [${scorerNames.join(', ')}]`;
 
         if (found.stale) {
@@ -111,9 +113,12 @@ export async function calculateScores(options = {}) {
           // Settled by a human. Nothing to review, and nothing to auto-learn —
           // a verdict is a one-off ruling; generalising a nickname is a separate,
           // deliberate act (`map-player`, offered in the review UI).
+        } else if (!sm.matched && isKnownPlayer(guess.predicted_scorer, knownScorers)) {
+          // A player we can identify who did not score: an ordinary miss.
+          missedCount++;
         } else if (!sm.matched) {
-          // The only thing generic matching can't resolve: surface it, withhold
-          // just the scorer point (already 0), let a human rule on it.
+          // A name that identifies nobody we know: surface it, withhold just
+          // the scorer point (already 0), let a human rule on it.
           review.add(REVIEW.SCORER_UNMATCHED, {
             username: guess.forum_username,
             date: match.match_date,
@@ -193,6 +198,7 @@ export async function calculateScores(options = {}) {
     console.log(`  Average points per guess: ${(totalPoints / scoredGuesses).toFixed(2)}`);
   }
   console.log(`  Scorer spellings learned: ${dryRun ? '(dry run)' : learnedCount}`);
+  console.log(`  Scorer misses settled automatically (known player, did not score): ${missedCount}`);
   if (verdictCount > 0) {
     console.log(`  Human scorer verdicts applied: ${verdictCount}`);
   }

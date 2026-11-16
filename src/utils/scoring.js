@@ -1,4 +1,4 @@
-import { playersMatch } from './player-matcher.js';
+import { playersMatch, matchScorer } from './player-matcher.js';
 
 // Scoring constants
 export const POINTS = {
@@ -106,13 +106,20 @@ export function checkOutcome(guess, match) {
  * @param {string|null} predictedScorer - Predicted scorer name
  * @param {string[]} luleaScorerNames - Array of actual Luleå scorer names
  * @param {'correct'|'incorrect'|null} [override] - Human verdict, if one exists
+ * @param {Iterable<string>|null} [knownScorers] - everyone who scored this
+ *   season; when given, the match goes through matchScorer so a name that
+ *   identifies some other player cannot fuzz its way onto a scorer
  * @returns {number} - Points awarded (1 or 0)
  */
-export function checkScorer(predictedScorer, luleaScorerNames, override = null) {
+export function checkScorer(predictedScorer, luleaScorerNames, override = null, knownScorers = null) {
   if (override === 'correct') return POINTS.CORRECT_SCORER;
   if (override === 'incorrect') return 0;
 
   if (!predictedScorer || luleaScorerNames.length === 0) return 0;
+
+  if (knownScorers) {
+    return matchScorer(predictedScorer, luleaScorerNames, knownScorers).matched ? POINTS.CORRECT_SCORER : 0;
+  }
 
   for (const scorerName of luleaScorerNames) {
     if (playersMatch(predictedScorer, scorerName)) {
@@ -158,7 +165,7 @@ export function checkGoalsConceded(guess, match) {
  * @param {'correct'|'incorrect'|null} [scorerOverride] - Human verdict on the scorer, if one exists
  * @returns {object} - Score breakdown with all categories and total
  */
-export function calculateScore(guess, match, luleaScorerNames, scorerOverride = null) {
+export function calculateScore(guess, match, luleaScorerNames, scorerOverride = null, knownScorers = null) {
   // Check if match has a result
   if (match.home_score === null || match.away_score === null) {
     return { exactResult: 0, outcome: 0, scorer: 0, luleaGoals: 0, luleaConceded: 0, total: 0 };
@@ -171,7 +178,7 @@ export function calculateScore(guess, match, luleaScorerNames, scorerOverride = 
 
   const exactResult = checkExactResult(guess, match);
   const outcome = checkOutcome(guess, match);
-  const scorer = checkScorer(guess.predicted_scorer, luleaScorerNames, scorerOverride);
+  const scorer = checkScorer(guess.predicted_scorer, luleaScorerNames, scorerOverride, knownScorers);
   const luleaGoals = checkLuleaGoals(guess, match);
   const luleaConceded = checkGoalsConceded(guess, match);
   const total = exactResult + outcome + scorer + luleaGoals + luleaConceded;

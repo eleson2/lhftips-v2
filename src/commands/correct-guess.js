@@ -3,7 +3,7 @@ import { parse as parseCSVLine } from 'csv-parse/sync';
 import { parseGuess } from '../parsers/guess-parser.js';
 import { guessToCsvRow, escapeCSV } from '../utils/csv.js';
 import {
-  readLines, writeLines, parseCommentLine, MARK_FIXED, MARK_DISMISSED,
+  readLines, writeLines, parseCommentLine, remark, MARK_FIXED, MARK_DISMISSED,
 } from '../utils/review-file.js';
 import {
   loadCorrections, saveCorrections, setCorrection, removeCorrection,
@@ -90,7 +90,7 @@ function replacePostRows(lines, username, timestamp, rows, mark) {
   let inserted = false;
   for (const line of lines) {
     if (isPendingCommentFor(line, username, timestamp)) {
-      out.push(mark + line.slice(1));
+      out.push(remark(line, mark));
       if (!inserted && rows.length > 0) {
         out.push(...rows);
         inserted = true;

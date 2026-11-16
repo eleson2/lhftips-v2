@@ -6,6 +6,7 @@ import {
   getLastName,
   findBestMatch,
   matchScorer,
+  isKnownPlayer,
   resolveCanonical,
 } from '../src/utils/player-matcher.js';
 
@@ -147,5 +148,52 @@ describe('matchScorer', () => {
 
   test('returns no match for empty scorer list', () => {
     assert.strictEqual(matchScorer('Brännström', []).matched, false);
+  });
+});
+
+describe('normalizeName — punctuation and remarks in forum spellings', () => {
+  test('drops trailing dots, bracketed remarks and every apostrophe form', () => {
+    assert.strictEqual(normalizeName('Nurmi.'), 'nurmi');
+    assert.strictEqual(normalizeName('Puustinen ( på ren ilska)'), 'puustinen');
+    assert.strictEqual(normalizeName('O´Neill'), normalizeName("Brian O'neill").split(' ')[1]);
+  });
+});
+
+describe('isKnownPlayer — a miss on an identified player needs no ruling', () => {
+  test('a registry spelling is known', () => {
+    assert.strictEqual(isKnownPlayer('Bromé'), true);
+  });
+  test('a season scorer is known by full or last name (opponents)', () => {
+    const scorers = ['Viktor Lodin', 'Filip Roos'];
+    assert.strictEqual(isKnownPlayer('Lodin', scorers), true);
+    assert.strictEqual(isKnownPlayer('Viktor Lodin', scorers), true);
+  });
+  test('a nickname nobody can place is not', () => {
+    assert.strictEqual(isKnownPlayer('Koopa', ['Viktor Lodin']), false);
+    assert.strictEqual(isKnownPlayer('horky', []), false);
+  });
+});
+
+describe('isKnownPlayer — near-spellings', () => {
+  const scorers = ['Ben Tardif', 'Pontus Själin', 'Pär Lindholm', 'Anton Rödin'];
+  test('one wrong letter in a longer last name still identifies the player', () => {
+    assert.strictEqual(isKnownPlayer('Tardiff', scorers), true);
+    assert.strictEqual(isKnownPlayer('Själlin', scorers), true);
+  });
+  test('a different name that merely looks alike does not', () => {
+    assert.strictEqual(isKnownPlayer('Lindberg', scorers), false);
+    assert.strictEqual(isKnownPlayer('Lodin', scorers), false);
+  });
+});
+
+describe('matchScorer — a name that identifies a player overrules fuzz', () => {
+  const known = ['Per Åslund', 'Jack Berglund', 'Ben Tardif'];
+  test('a different known player does not fuzz onto a scorer', () => {
+    assert.strictEqual(matchScorer('Per Åslund', ['Jack Berglund'], known).matched, false);
+  });
+  test('a near-spelling of the scorer is a confident match', () => {
+    const r = matchScorer('Tardiff', ['Ben Tardif', 'Brian ONeill'], known);
+    assert.strictEqual(r.matched, true);
+    assert.ok(r.confidence >= 0.85);
   });
 });

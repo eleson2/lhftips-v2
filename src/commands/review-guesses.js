@@ -107,8 +107,10 @@ export async function reviewGuesses(options = {}) {
           const foundCount = Object.values(diagnosis.found).filter(Boolean).length;
           return { ...item, diagnosis, foundCount };
         });
-        // Likely-fixable first: complete parses, then by number of found pieces
+        // Likely-fixable first: real guess attempts before probable chat
+        // ([skipped]), then complete parses, then by number of found pieces
         items.sort((a, b) => {
+          if (a.skipped !== b.skipped) return a.skipped ? 1 : -1;
           if (a.diagnosis.complete !== b.diagnosis.complete) return a.diagnosis.complete ? -1 : 1;
           return b.foundCount - a.foundCount;
         });
@@ -306,7 +308,9 @@ export async function reviewGuesses(options = {}) {
   });
 
   const url = `http://127.0.0.1:${port}/`;
-  const pending = listPending(readLines(file)).length;
+  const pendingItems = listPending(readLines(file));
+  const pending = pendingItems.length;
+  const skipped = pendingItems.filter(i => i.skipped).length;
   let scorerPending = 0;
   if (hasDb) {
     try {
@@ -315,7 +319,7 @@ export async function reviewGuesses(options = {}) {
       console.error(`  (could not read the scorer queue: ${error.message})`);
     }
   }
-  console.log(`\nReview UI — ${pending} unparsed guess(es) in ${file}, ${scorerPending} scorer(s) awaiting judgement`);
+  console.log(`\nReview UI — ${pending - skipped} unparsed guess(es) and ${skipped} probable non-guess post(s) in ${file}, ${scorerPending} scorer(s) awaiting judgement`);
   console.log(`Open: ${url}`);
   console.log('Press Ctrl+C to stop.\n');
 

@@ -336,7 +336,13 @@
       ],
       "active": true,
       "source": "roster",
-      "learned": []
+      "learned": [
+        {
+          "variation": "Tardiff",
+          "game": 1110042,
+          "date": "2026-11-12"
+        }
+      ]
     },
     "Anton Levtchi": {
       "number": 76,

@@ -6,6 +6,21 @@ import { parseCommentHead } from './csv.js';
 // treats them as comments; the marker records the review decision in-file.
 export const MARK_FIXED = '#[fixed]';
 export const MARK_DISMISSED = '#[dismissed]';
+// Still pending, but the scraper's guess test (starts with a date, quotes
+// nobody) rejected the post, so it is most likely chat rather than a guess.
+// Raised for a human verdict all the same, so a guess written in an
+// unexpected shape is never silently thrown away.
+export const MARK_SKIPPED = '#[skipped]';
+
+/** A comment line with any [marker] removed, starting at the username. */
+function unmarked(line) {
+  return line.replace(/^#(?:\[(?:fixed|dismissed|skipped)\])?/, '');
+}
+
+/** Re-mark a comment line, whatever marker it had before. */
+export function remark(line, mark) {
+  return mark + unmarked(line);
+}
 
 /**
  * Write the review-comment line for a post the parser could not read.
@@ -23,18 +38,26 @@ export function commentLine(username, timestamp, postId, content) {
   return `#${username}${ts}${id}: ${String(content).replace(/\s*\n\s*/g, ' ')}`;
 }
 
+/** The same line for a post the scraper judged not to be a guess. */
+export function skippedLine(username, timestamp, postId, content) {
+  return MARK_SKIPPED + commentLine(username, timestamp, postId, content).slice(1);
+}
+
 /**
  * Parse an unhandled review-comment line.
  * Formats: "#Username: content"  (legacy)
  *          "#Username @2026-09-19T18:00:00: content"
  *          "#Username @2026-09-19T18:00:00 p413325: content"
+ *          "#[skipped]Username @...: content"  (probably not a guess)
  * Returns null for non-comment lines and already-handled ([fixed]/[dismissed]) lines.
+ * `skipped` is true for a post the scraper did not take for a guess.
  */
 export function parseCommentLine(line) {
   if (!line || !line.startsWith('#')) return null;
   if (line.startsWith(MARK_FIXED) || line.startsWith(MARK_DISMISSED)) return null;
 
-  return parseCommentHead(line);
+  const head = parseCommentHead(line);
+  return head && { ...head, skipped: line.startsWith(MARK_SKIPPED) };
 }
 
 /**
@@ -66,7 +89,7 @@ function assertUnchanged(lines, index, expectLine) {
 export function applyFix(lines, index, expectLine, rows) {
   assertUnchanged(lines, index, expectLine);
   const out = lines.slice();
-  out[index] = MARK_FIXED + expectLine.slice(1);
+  out[index] = remark(expectLine, MARK_FIXED);
   out.splice(index + 1, 0, ...rows);
   return out;
 }
@@ -78,7 +101,7 @@ export function applyFix(lines, index, expectLine, rows) {
 export function applyDismiss(lines, index, expectLine) {
   assertUnchanged(lines, index, expectLine);
   const out = lines.slice();
-  out[index] = MARK_DISMISSED + expectLine.slice(1);
+  out[index] = remark(expectLine, MARK_DISMISSED);
   return out;
 }
 

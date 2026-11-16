@@ -103,14 +103,14 @@ function splitRow(line) {
  *   "#Name @2026-09-24T19:02:00: text"
  *   "#Name @2026-09-24T19:02:00 p413325: text"
  *   "#Name p413325: text"
- * The markers ([fixed]/[dismissed]) are stripped before parsing.
+ * The markers ([fixed]/[dismissed]/[skipped]) are stripped before parsing.
  *
  * @returns {{ username:string, timestamp:string|null, postId:number|null, content:string }|null}
  */
 export function parseCommentHead(line) {
   if (!line || !line.startsWith('#')) return null;
 
-  const body = line.replace(/^#(?:\[fixed\]|\[dismissed\])?/, '');
+  const body = line.replace(/^#(?:\[fixed\]|\[dismissed\]|\[skipped\])?/, '');
   const sep = body.indexOf(': ');
   if (sep === -1) return null;
 

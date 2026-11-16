@@ -35,6 +35,67 @@ export function resolveCanonical(name) {
 export { normalizeName, getLastName };
 
 /**
+ * Which known player(s) does this name identify?
+ *
+ * Known players are the registry (Luleå's roster and learned spellings) plus
+ * everyone who has scored this season (`knownScorers` — how opponents become
+ * known). A name identifies a player when it is a registry spelling, equals a
+ * scorer's full name, or (given alone) equals a scorer's last name. Failing
+ * that, a near-spelling of exactly one known last name ("Tardiff" for Ben
+ * Tardif, "Själlin" for Pontus Själin) identifies that player.
+ *
+ * @param {string} name
+ * @param {Iterable<string>} knownScorers
+ * @returns {string[]} normalized full names identified; ['*'] for a registry
+ *   spelling shared by several players (known, but not which one); [] if none
+ */
+export function identifyPlayer(name, knownScorers = []) {
+  const g = normalizeName(name);
+  if (!g) return [];
+  const hit = _lookup.map.get(g);
+  if (hit === _lookup.AMBIGUOUS) return ['*'];
+  if (hit !== undefined) return [normalizeName(hit)];
+
+  const gl = getLastName(g);
+  const pool = new Set(Object.keys(_registry.players || {}).map(normalizeName));
+  for (const s of knownScorers) pool.add(normalizeName(s));
+
+  const exact = [...pool].filter((n) => n === g || (!g.includes(' ') && gl.length >= 3 && getLastName(n) === gl));
+  if (exact.length > 0) return exact;
+
+  // Whole-word edit distance, not Fuse: Fuse also matches inside longer
+  // names, which made "Lindberg" pass for Lindholm. A spelling close to two
+  // different last names identifies neither.
+  if (gl.length < 6) return []; // "Lodin" is one letter from "Rödin"
+  const allowed = gl.length >= 8 ? 2 : 1;
+  const near = [...pool].filter((n) => editDistance(gl, getLastName(n)) <= allowed);
+  return new Set(near.map(getLastName)).size === 1 ? near : [];
+}
+
+/**
+ * Does this name identify a real player? Used for a guess that matched none
+ * of the game's scorers: an identified player who did not score is simply a
+ * miss and needs no human ruling.
+ */
+export function isKnownPlayer(name, knownScorers = []) {
+  return identifyPlayer(name, knownScorers).length > 0;
+}
+
+/** Levenshtein distance between two short strings. */
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
  * Check if two player names refer to the same player.
  * @param {string} guessedName
  * @param {string} actualName
@@ -99,6 +160,8 @@ export function classifyMatch(guessedName, actualName, threshold = 0.4) {
  *
  * @param {string} guessedName
  * @param {string[]} actualScorerNames - real goalscorers from swehockey
+ * @param {Iterable<string>|null} knownScorers - everyone who scored this
+ *   season; when given, a name that identifies a known player overrules fuzz
  * @returns {{
  *   matched: boolean,
  *   actualName: string|null,   // the real scorer name that matched
@@ -108,7 +171,7 @@ export function classifyMatch(guessedName, actualName, threshold = 0.4) {
  *   ambiguous: boolean         // matched >1 distinct actual scorer equally
  * }}
  */
-export function matchScorer(guessedName, actualScorerNames) {
+export function matchScorer(guessedName, actualScorerNames, knownScorers = null) {
   const none = { matched: false, actualName: null, canonical: null, method: null, confidence: 0, ambiguous: false };
   if (!guessedName || !actualScorerNames || actualScorerNames.length === 0) return none;
 
@@ -128,6 +191,19 @@ export function matchScorer(guessedName, actualScorerNames) {
   if (!best) {
     debug(`No scorer match: "${guessedName}" vs [${actualScorerNames.join(', ')}]`);
     return none;
+  }
+
+  // A fuzzy match is only a guess about who was meant. When the name itself
+  // identifies a known player, that settles it: the same player as the match
+  // makes the match certain; a different player ("Per Åslund", who fuzzes onto
+  // Jack Berglund) means the guess simply missed.
+  if (knownScorers && best.method.startsWith('fuzzy')) {
+    const ids = identifyPlayer(guessedName, knownScorers);
+    if (ids.length > 0 && !ids.includes('*')) {
+      const al = getLastName(normalizeName(best.actualName));
+      if (!ids.some((n) => getLastName(n) === al)) return none;
+      best = { ...best, method: 'known-spelling', confidence: Math.max(best.confidence, 0.9) };
+    }
   }
 
   return {

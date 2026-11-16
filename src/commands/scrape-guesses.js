@@ -4,8 +4,8 @@ import { extractGuessesFromPost, startsWithDate } from '../parsers/guess-parser.
 import { loadConfig } from '../config.js';
 import { loadScrapeState, saveScrapeState } from '../utils/scrape-state.js';
 import { guessToCsvRow, postKeysOf, removeRowsForPosts, CSV_HEADER, CSV_COLUMNS } from '../utils/csv.js';
-import { commentLine } from '../utils/review-file.js';
-import { loadCorrections, applyCorrection } from '../utils/guess-corrections.js';
+import { commentLine, skippedLine } from '../utils/review-file.js';
+import { loadCorrections, applyCorrection, REVIEW_TEXT_LIMIT } from '../utils/guess-corrections.js';
 
 /**
  * Scrape guesses and output to CSV file
@@ -103,6 +103,7 @@ export async function scrapeGuesses(options = {}) {
   // it, instead of a second pass over `posts` afterward.
   const csvValidRows = [];
   const csvInvalidRows = [];
+  const csvSkippedRows = [];
   // The saved cursor is a high-water mark. A rewind re-reads old posts but must
   // not drag the cursor backwards afterwards, or the next ordinary run would
   // re-read them all over again.
@@ -120,8 +121,9 @@ export async function scrapeGuesses(options = {}) {
   for (const post of newPosts) {
     if (post.postId > maxPostIdSeen) maxPostIdSeen = post.postId;
 
-    // Only a post that starts with a date and quotes nobody is a guess.
-    // Anything else is skipped without being raised for review (a saved
+    // Only a post that starts with a date and quotes nobody is taken for a
+    // guess. Anything else is still raised for review, marked [skipped] as
+    // probably chat, so a guess in an unexpected shape is never lost (a saved
     // manual correction still wins).
     const isGuessPost = !post.hasQuote && startsWithDate(post.content);
     const guesses = isGuessPost ? extractGuessesFromPost(post.content, defaultYear) : [];
@@ -150,7 +152,12 @@ export async function scrapeGuesses(options = {}) {
       // the same post the scraper saw.
       csvInvalidRows.push(commentLine(
         post.username, post.timestamp, post.postId,
-        post.content.substring(0, 300)
+        post.content.substring(0, REVIEW_TEXT_LIMIT)
+      ));
+    } else if (!isGuessPost && post.content.trim()) {
+      csvSkippedRows.push(skippedLine(
+        post.username, post.timestamp, post.postId,
+        post.content.substring(0, REVIEW_TEXT_LIMIT)
       ));
     }
   }
@@ -169,9 +176,10 @@ export async function scrapeGuesses(options = {}) {
   console.log(`\nParsed guesses:`);
   console.log(`  Valid: ${csvValidRows.length}`);
   console.log(`  Invalid (marked with #): ${csvInvalidRows.length}`);
+  console.log(`  Probably not a guess (marked #[skipped]): ${csvSkippedRows.length}`);
 
   // Combine all rows
-  const allCsvRows = [...csvValidRows, ...csvInvalidRows];
+  const allCsvRows = [...csvValidRows, ...csvInvalidRows, ...csvSkippedRows];
 
   // A file written before post_id existed gets the wider header, so the rows
   // appended below are read under the right column names. Existing rows keep

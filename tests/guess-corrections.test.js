@@ -105,6 +105,14 @@ describe('staleness — a correction is tied to the text it was made about', () 
     assert.strictEqual(found.stale, true);
   });
 
+  test('a long post still matches the 300-char snapshot its review line carried', () => {
+    const long = 'Ställning i tipstävlingen\n' + 'x '.repeat(400);
+    const store = empty();
+    setCorrection(store, { ...POST, kind: CORRECTION.DISMISSED, originalText: long.substring(0, 300).replace(/\s*\n\s*/g, ' ') });
+    assert.ok(findCorrection(store, { ...POST, content: long }).correction);
+    assert.strictEqual(findCorrection(store, { ...POST, content: 'Ställning y' + long.slice(11) }).stale, true);
+  });
+
   test('applies without complaint when no original text was captured', () => {
     const store = empty();
     setCorrection(store, { ...POST, kind: CORRECTION.FIXED, rows: [FIXED_ROW], originalText: '' });

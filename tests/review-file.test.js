@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import {
-  parseCommentLine, commentLine, listPending, applyFix, applyDismiss, MARK_FIXED, MARK_DISMISSED
+  parseCommentLine, commentLine, skippedLine, listPending, applyFix, applyDismiss, MARK_FIXED, MARK_DISMISSED, MARK_SKIPPED
 } from '../src/utils/review-file.js';
 
 describe('parseCommentLine', () => {
@@ -129,5 +129,35 @@ describe('the post id on a review comment line', () => {
   test('collapses newlines so one post stays one line', () => {
     const line = commentLine('Puckad', null, 7, 'first\nsecond');
     assert.strictEqual(line, '#Puckad p7: first second');
+  });
+});
+
+describe('[skipped] lines (posts that did not look like a guess)', () => {
+  const line = skippedLine('Redbear', '2026-11-14T13:29:00', 416400, 'Heja Luleå!\nIkväll blir det vinst');
+
+  test('are pending, flagged skipped, with the same head as a # line', () => {
+    assert.ok(line.startsWith(MARK_SKIPPED));
+    const r = parseCommentLine(line);
+    assert.strictEqual(r.skipped, true);
+    assert.strictEqual(r.username, 'Redbear');
+    assert.strictEqual(r.timestamp, '2026-11-14T13:29:00');
+    assert.strictEqual(r.postId, 416400);
+    assert.strictEqual(r.content, 'Heja Luleå! Ikväll blir det vinst');
+    assert.strictEqual(parseCommentLine(commentLine('A', null, 1, 'x')).skipped, false);
+  });
+
+  test('show up in listPending', () => {
+    const items = listPending(['username,x', line]);
+    assert.strictEqual(items.length, 1);
+    assert.strictEqual(items[0].skipped, true);
+  });
+
+  test('dismiss and fix replace the [skipped] marker rather than stacking on it', () => {
+    const d = applyDismiss([line], 0, line)[0];
+    assert.ok(d.startsWith(MARK_DISMISSED + 'Redbear @'));
+    assert.strictEqual(parseCommentLine(d), null);
+    const f = applyFix([line], 0, line, ['row'])
+    assert.ok(f[0].startsWith(MARK_FIXED + 'Redbear @'));
+    assert.strictEqual(f[1], 'row');
   });
 });

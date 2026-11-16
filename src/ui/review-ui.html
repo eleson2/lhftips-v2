@@ -74,12 +74,12 @@
 <div class="sub">AI proposes, you decide. Nothing here is applied until you save it.</div>
 
 <nav class="tabs">
-  <button class="tab active" data-tab="parse">Unparsed guesses<span class="n" id="n-parse">–</span></button>
+  <button class="tab active" data-tab="parse">Posts<span class="n" id="n-parse">–</span></button>
   <button class="tab" data-tab="scorers">Scorers<span class="n" id="n-scorers">–</span></button>
 </nav>
 
 <section id="tab-parse">
-  <div class="sub"><span id="file"></span> — <span id="count"></span> pending. Fixed rows are inserted directly below their commented original in the CSV.</div>
+  <div class="sub"><span id="file"></span> — <span id="count"></span> pending. Posts marked <em>probably not a guess</em> did not start with a date or quoted someone: dismiss the chat, fix any that are guesses. Fixed rows are inserted directly below their commented original in the CSV.</div>
   <div id="list"></div>
 </section>
 
@@ -135,7 +135,8 @@ function render(items, file) {
     const head = el('div');
     head.appendChild(el('span', 'who', item.username));
     if (item.timestamp) head.appendChild(el('span', 'when', item.timestamp.replace('T', ' ')));
-    if (item.diagnosis.complete) head.appendChild(el('span', 'badge ok', 'parses with current parser'));
+    if (item.skipped) head.appendChild(el('span', 'badge bad', 'probably not a guess'));
+    else if (item.diagnosis.complete) head.appendChild(el('span', 'badge ok', 'parses with current parser'));
     card.appendChild(head);
 
     card.appendChild(el('div', 'raw', item.content));

@@ -44,9 +44,20 @@ export function correctionKey(username, timestamp, postId = null) {
 }
 
 /** Compare post text loosely — whitespace and case are not a real change. */
+// Review lines carry only the first REVIEW_TEXT_LIMIT characters of a post
+// (scrape-guesses), so a decision made in the review UI snapshots that much.
+// A long post must still match its own snapshot, or every ruling on it would
+// come back stale on the next re-read.
+export const REVIEW_TEXT_LIMIT = 300;
+
+// Whitespace is ignored outright: how line breaks come out of the forum's HTML
+// has changed between scraper versions, and that is not an edit by the poster.
 function sameText(a, b) {
-  const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
-  return norm(a) === norm(b);
+  const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
+  const na = norm(a), nb = norm(b);
+  if (na === nb) return true;
+  const truncated = String(a ?? '').length >= REVIEW_TEXT_LIMIT - 30;
+  return truncated && nb.startsWith(na);
 }
 
 /** @returns {{ version:number, corrections:Record<string,GuessCorrection> }} */

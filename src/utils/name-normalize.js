@@ -27,6 +27,12 @@ export function normalizeName(name) {
       // Remove jersey numbers (e.g., "#10 Omark" or "Omark 10")
       .replace(/#?\d+\s*/g, '')
       .replace(/\s+\d+$/, '')
+      // Drop a remark in brackets ("Puustinen (på ren ilska)"), closed or not
+      .replace(/\([^)]*\)?/g, ' ')
+      // Apostrophes in every form vanish, so O'Neill = O´Neill = ONeill
+      .replace(/['´`’‘]/g, '')
+      // Other punctuation is noise ("Nurmi.", "Bromé!")
+      .replace(/[.,!?:;"”“]/g, ' ')
   )
     .replace(/\s+/g, ' ')
     .trim();

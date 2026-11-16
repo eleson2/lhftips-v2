@@ -1,5 +1,5 @@
 import { getMatches, getGuessesByMatch, getGoalscorers } from '../db/queries.js';
-import { matchScorer } from './player-matcher.js';
+import { matchScorer, isKnownPlayer } from './player-matcher.js';
 import { findVerdict } from './scorer-verdicts.js';
 import { loadSuggestions, getSuggestion } from './scorer-suggestions.js';
 
@@ -7,7 +7,10 @@ import { loadSuggestions, getSuggestion } from './scorer-suggestions.js';
  * How a scorer guess currently stands, before any human judgement.
  *
  * AUTO_MATCHED    the matcher resolved it confidently — no attention needed
- * UNMATCHED       matched no actual goalscorer — the scorer point is withheld
+ * UNMATCHED       matched no actual goalscorer and the name identifies nobody
+ *                 we know — the scorer point is withheld until a human rules
+ * MISSED          matched no actual goalscorer, but the name is a known player:
+ *                 a plain wrong guess, no point, nothing to ask
  * AMBIGUOUS       matched more than one actual goalscorer equally well
  * LOW_CONFIDENCE  matched, but only on a loose fuzzy score. The point is
  *                 awarded, but the pick may well be the wrong player, so it is
@@ -17,6 +20,7 @@ import { loadSuggestions, getSuggestion } from './scorer-suggestions.js';
 export const CASE = {
   AUTO_MATCHED: 'AUTO_MATCHED',
   UNMATCHED: 'UNMATCHED',
+  MISSED: 'MISSED',
   AMBIGUOUS: 'AMBIGUOUS',
   LOW_CONFIDENCE: 'LOW_CONFIDENCE',
   STALE_VERDICT: 'STALE_VERDICT',
@@ -38,6 +42,20 @@ export function scorerCandidates(allGoalscorers) {
 }
 
 /**
+ * Everyone who has scored in any game in the database — both teams, every
+ * game. A guessed name equal to one of these identifies a real player even
+ * when the registry (Luleå's roster) does not know them.
+ * @returns {Promise<Set<string>>}
+ */
+export async function seasonScorers() {
+  const names = new Set();
+  for (const m of await getMatches(null, null)) {
+    for (const g of await getGoalscorers(m.id)) names.add(g.player_name);
+  }
+  return names;
+}
+
+/**
  * Walk played matches and describe every scorer guess: what the matcher made of
  * it, and what the human has already decided about it.
  *
@@ -53,6 +71,7 @@ export async function collectScorerCases(verdictStore, { from = null, to = null,
   const matches = await getMatches(from, to);
   const suggestions = loadSuggestions(); // pre-computed by `suggest scorers`, if it has been run
   const cases = [];
+  const known = await seasonScorers();
 
   for (const match of matches) {
     if (match.home_score === null) continue; // not played yet
@@ -63,7 +82,7 @@ export async function collectScorerCases(verdictStore, { from = null, to = null,
     for (const guess of await getGuessesByMatch(match.id)) {
       if (!guess.predicted_scorer) continue;
 
-      const sm = matchScorer(guess.predicted_scorer, candidates);
+      const sm = matchScorer(guess.predicted_scorer, candidates, known);
       const found = findVerdict(verdictStore, {
         username: guess.forum_username,
         date: match.match_date,
@@ -74,7 +93,7 @@ export async function collectScorerCases(verdictStore, { from = null, to = null,
 
       let status;
       if (found.stale) status = CASE.STALE_VERDICT;
-      else if (!sm.matched) status = CASE.UNMATCHED;
+      else if (!sm.matched) status = isKnownPlayer(guess.predicted_scorer, known) ? CASE.MISSED : CASE.UNMATCHED;
       else if (sm.ambiguous) status = CASE.AMBIGUOUS;
       else if (sm.confidence < CONFIDENT) status = CASE.LOW_CONFIDENCE;
       else status = CASE.AUTO_MATCHED;
@@ -82,7 +101,7 @@ export async function collectScorerCases(verdictStore, { from = null, to = null,
       // A settled case is one the human has ruled on and nothing has moved under
       // it. Everything else is either auto-clean or waiting for judgement.
       const settled = found.verdict !== null;
-      const needsAttention = !settled && status !== CASE.AUTO_MATCHED;
+      const needsAttention = !settled && status !== CASE.AUTO_MATCHED && status !== CASE.MISSED;
 
       if (pendingOnly && !needsAttention) continue;
 

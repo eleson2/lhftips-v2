@@ -9,7 +9,11 @@ rem
 rem  Usage:
 rem    fetch-guesses.bat        scrape, warn about unparsed posts, import
 rem    fetch-guesses.bat -r     same, but open the review UI when there is something
-rem                       to fix (close it with Ctrl+C to continue the import)
+rem                       to fix or grade (close it with Ctrl+C to continue the import)
+rem
+rem  Posts that don't look like a guess (no leading date, or quoting someone)
+rem  are written as "#[skipped]" lines and graded in the same review UI:
+rem  dismiss the chat, fix any that are guesses after all.
 rem
 rem  Scraping resumes from the saved cursor (cursor show / cursor set), so
 rem  running this twice is harmless - the second run finds nothing new.
@@ -32,7 +36,10 @@ node "%~dp0src\index.js" scrape guesses -o "%CSV%"
 if errorlevel 1 goto :fail
 
 call :count_unparsed
+call :count_skipped
 echo.
+if %SKIPPED% GTR 0 echo %SKIPPED% post/posts look like chat, not guesses - grade them in the review UI.
+if %UNPARSED% EQU 0 if %SKIPPED% GTR 0 if "%REVIEW%"=="1" goto :parsed_review
 if %UNPARSED% EQU 0 goto :parsed_clean
 if "%REVIEW%"=="1" goto :parsed_review
 goto :parsed_warn
@@ -73,6 +80,13 @@ echo Done. Run score.bat to score and produce the standings.
 popd
 endlocal
 exit /b 0
+
+rem --- Count the "#[skipped]" lines (probably chat) still awaiting a verdict.
+:count_skipped
+set "SKIPPED=0"
+if not exist "%CSV%" goto :eof
+for /f %%n in ('findstr /b /l /c:"#[skipped]" "%CSV%" ^| find /c /v ""') do set "SKIPPED=%%n"
+goto :eof
 
 rem --- Count the "#" lines still awaiting review. ------------------------------
 rem Handled lines are re-marked "#[fixed]" / "#[dismissed]" and are not counted.

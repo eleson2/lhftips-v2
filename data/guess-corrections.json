@@ -113,9 +113,9 @@
       "postId": 414119,
       "kind": "dismissed",
       "rows": [],
-      "originalText": "reserverat",
-      "note": "",
-      "decidedAt": "2026-10-12T09:24:38.403Z"
+      "originalText": "",
+      "note": "re-dismissed after backfill",
+      "decidedAt": "2026-11-16T19:39:36.594Z"
     },
     "p414333": {
       "username": "Puckad",
@@ -123,9 +123,9 @@
       "postId": 414333,
       "kind": "dismissed",
       "rows": [],
-      "originalText": "Reserverad",
-      "note": "",
-      "decidedAt": "2026-10-12T09:24:19.533Z"
+      "originalText": "",
+      "note": "re-dismissed after backfill",
+      "decidedAt": "2026-11-16T19:39:37.925Z"
     },
     "p414591": {
       "username": "Puckad",
@@ -147,6 +147,136 @@
       "note": "",
       "decidedAt": "2026-10-12T09:23:45.606Z"
     },
+    "p414883": {
+      "username": "Puckad",
+      "timestamp": "2026-10-12T11:19:00",
+      "postId": 414883,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Ställning i tipstävlingen efter omgång 8 (2026-10-10) PlNamnPoängSenastOmgFullPPGMålskResult1Sigge75191802.38222Metheuz180812.25513storeken130801.63304Bamsefar121801.5315NallePhu92601.5106LulefanGBG91801.13207Puckad6-601.0208makkanmakkan50800.63009HarryHaffa4-401.01010Hjalmar_Vuopio4-500.82011Redbe",
+      "note": "",
+      "decidedAt": "2026-11-16T19:41:51.467Z"
+    },
+    "p415197": {
+      "username": "Puckad",
+      "timestamp": "2026-10-17T15:26:00",
+      "postId": 415197,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Ställning i tipstävlingen efter omgång 10 (2026-10-17) PlNamnPoängSenastOmgFullPPGMålskResult1Metheuz2221012.2512Sigge752111002.1223storeken1611001.6404Bamsefar1521001.5315LulefanGBG1211001.2206NallePhu111801.38107Puckad92801.13308makkanmakkan821000.8009Redbear721000.71010HarryHaffa62601.01011Hjalm",
+      "note": "",
+      "decidedAt": "2026-11-16T19:41:53.431Z"
+    },
+    "p415477": {
+      "username": "Puckad",
+      "timestamp": "2026-10-22T19:09:00",
+      "postId": 415477,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Ställning i tipstävlingen efter omgång 11 (2026-10-22) PlNamnPoängSenastOmgFullPPGMålskResult1Metheuz2201112.0512Sigge752101101.91223storeken1711101.55404Bamsefar1611101.45315LulefanGBG1311101.18206NallePhu121901.33107Puckad90901.0308Redbear811100.73209makkanmakkan801100.730010HarryHaffa71701.01011",
+      "note": "",
+      "decidedAt": "2026-11-16T19:42:22.322Z"
+    },
+    "p415685": {
+      "username": "Puckad",
+      "timestamp": "2026-10-24T18:43:00",
+      "postId": 415685,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Ställning i tipstävlingen efter omgång 12 (2026-10-24) PlNamnPoängSenastOmgFullPPGMålskResult1Metheuz2311211.92612Sigge752211201.83323storeken1701201.42404Bamsefar1601201.33315LulefanGBG1301201.08206NallePhu1201001.2107Puckad901000.9308makkanmakkan911200.75109Redbear801200.672010HarryHaffa70800.881",
+      "note": "",
+      "decidedAt": "2026-11-16T19:42:18.486Z"
+    },
+    "p415914": {
+      "username": "HarryHaffa",
+      "timestamp": "2026-10-28T19:26:00",
+      "postId": 415914,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "2026-10-29, Luleå-Björklöven, 3-2,  Ben Tardiff",
+      "note": "Björklöven 2026-10-29 voided: site problems",
+      "decidedAt": "2026-11-16T18:52:59.130Z"
+    },
+    "p415915": {
+      "username": "LulefanGBG",
+      "timestamp": "2026-10-28T19:46:00",
+      "postId": 415915,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "",
+      "note": "re-dismissed after backfill",
+      "decidedAt": "2026-11-16T19:39:39.132Z"
+    },
+    "p415916": {
+      "username": "Puckad",
+      "timestamp": "2026-10-28T20:16:00",
+      "postId": 415916,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "",
+      "note": "re-dismissed after backfill",
+      "decidedAt": "2026-11-16T19:39:40.590Z"
+    },
+    "p415917": {
+      "username": "Sigge75",
+      "timestamp": "2026-10-28T20:29:00",
+      "postId": 415917,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "",
+      "note": "re-dismissed after backfill",
+      "decidedAt": "2026-11-16T19:39:41.753Z"
+    },
+    "p415939": {
+      "username": "Puckad",
+      "timestamp": "2026-10-29T19:59:00",
+      "postId": 415939,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "reserverat",
+      "note": "",
+      "decidedAt": "2026-11-16T19:53:44.086Z"
+    },
+    "p415997": {
+      "username": "Metheuz",
+      "timestamp": "2026-10-30T10:18:00",
+      "postId": 415997,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Det verkar vara flera som hade lagt giltiga tips här igår som försvann när forumet buggade ur. Hur görs med dessa? Jag hade själv postat 4-3 till Luleå, mål av Kovacs nångång kring lunchtid.",
+      "note": "",
+      "decidedAt": "2026-11-16T19:41:43.233Z"
+    },
+    "p415998": {
+      "username": "Bamsefar",
+      "timestamp": "2026-10-30T11:08:00",
+      "postId": 415998,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Mm,jag hade ett med 5-1 Luleåseger och Brome, hade jag vart tävlingsledare så hade den här rundan annullerats,det är ju bara 4 som lyckats få in tips, eller rättare sagt, få ha sina tips kvar",
+      "note": "",
+      "decidedAt": "2026-11-16T19:41:45.649Z"
+    },
+    "p416002": {
+      "username": "Puckad",
+      "timestamp": "2026-10-30T11:49:00",
+      "postId": 416002,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Metheuz skrev:Det verkar vara flera som hade lagt giltiga tips här igår som försvann när forumet buggade ur. Hur görs med dessa? Jag hade själv postat 4-3 till Luleå, mål av Kovacs nångång kring lunchtid. Skulle han göra mål under lunchtid!? Mer allvarligt, jag ska se hur jag kan ta bort den här",
+      "note": "",
+      "decidedAt": "2026-11-16T19:42:28.812Z"
+    },
+    "p416356": {
+      "username": "Puckad",
+      "timestamp": "2026-11-12T19:19:00",
+      "postId": 416356,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Reserverat",
+      "note": "",
+      "decidedAt": "2026-11-16T19:54:44.352Z"
+    },
     "pm|2023-09-28t18:00:00": {
       "username": "PM",
       "timestamp": "2023-09-28T18:00:00",
@@ -157,7 +287,7 @@
       ],
       "originalText": "2023-09-08, Luleå-HV71, 3-2, Omark",
       "note": "date 2023-09-08 -> 2023-09-28",
-      "decidedAt": "2026-10-28T20:14:53.866Z"
+      "decidedAt": "2026-11-16T20:22:33.845Z"
     },
     "redbear|2023-09-28t17:12:00": {
       "username": "Redbear",
@@ -169,7 +299,7 @@
       ],
       "originalText": "2023-09-08, Luleå-HV71, 5-1, Tyrväinen",
       "note": "date 2023-09-08 -> 2023-09-28",
-      "decidedAt": "2026-10-28T20:14:53.865Z"
+      "decidedAt": "2026-11-16T20:22:33.845Z"
     }
   }
 }

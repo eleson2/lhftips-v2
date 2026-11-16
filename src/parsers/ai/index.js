@@ -1,4 +1,4 @@
-import { anthropicProvider } from './anthropic-provider.js';
+import { ollamaGuessProvider } from './ollama-guess-provider.js';
 import { ollamaScorerProvider } from './ollama-provider.js';
 
 /**
@@ -12,7 +12,7 @@ import { ollamaScorerProvider } from './ollama-provider.js';
  */
 
 /** @type {AIProvider} */
-const PROVIDER = anthropicProvider;
+const PROVIDER = ollamaGuessProvider; // local; anthropicProvider is the inactive cloud alternative
 
 /**
  * Ask the configured AI provider to draft a guess reconstruction for a post

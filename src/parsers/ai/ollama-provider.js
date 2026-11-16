@@ -105,6 +105,74 @@ export function plausibleLink(guess, player) {
   return false;
 }
 
+/** Ollama connection settings from config/settings.json, overridable per call. */
+export function ollamaSettings(opts = {}) {
+  const config = loadConfig();
+  if (config.aiEnabled === false) {
+    throw new AIProviderDisabledError('AI assistance is off — set "aiEnabled": true in config/settings.json');
+  }
+  return {
+    url: opts.url || config.ollamaUrl || 'http://127.0.0.1:11434',
+    model: opts.model || config.ollamaModel || 'llama3.1:8b',
+    timeoutMs: opts.timeoutMs ?? config.ollamaTimeoutMs ?? 60000,
+    // How long the model stays resident after a call. Kept SHORT by default:
+    // an 8B model at Q4 occupies ~5 GB, which on an 8 GB card is most of it,
+    // and this runs on a machine that is also used for games. Raise
+    // ollamaKeepAlive in config/settings.json if you would rather trade VRAM
+    // for not paying the ~50s reload during a long review session.
+    keepAlive: opts.keepAlive ?? config.ollamaKeepAlive ?? '60s',
+  };
+}
+
+/**
+ * One schema-constrained chat call to the local Ollama server; returns the
+ * parsed JSON object the model produced.
+ */
+export async function ollamaChat({ url, model, timeoutMs, keepAlive, schema, numPredict, system, user }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response;
+  try {
+    response = await fetch(`${url}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        stream: false,
+        format: schema,     // schema-constrained decoding — valid JSON guaranteed
+        options: {
+          temperature: 0,   // same input -> same suggestion, run to run
+          num_predict: numPredict,
+        },
+        keep_alive: keepAlive,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+      }),
+    });
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error(`Ollama timed out after ${timeoutMs}ms (model "${model}")`);
+    throw new Error(`Could not reach Ollama at ${url} — is it running? (${error.message})`);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Ollama returned ${response.status}: ${body.slice(0, 200)}`);
+  }
+
+  const payload = await response.json();
+  try {
+    return JSON.parse(payload.message?.content ?? '');
+  } catch {
+    throw new Error(`Ollama returned unparseable JSON: ${String(payload.message?.content).slice(0, 200)}`);
+  }
+}
+
 /**
  * Ask a locally-hosted Ollama model which of a game's actual goalscorers a
  * guessed spelling refers to.
@@ -119,15 +187,7 @@ export function plausibleLink(guess, player) {
  * @returns {Promise<{ player: string|null, candidateIndex: number|null, confidence: number, reasoning: string, model: string }>}
  */
 export async function ollamaScorerProvider(guessedScorer, candidates, opts = {}) {
-  const config = loadConfig();
-  if (config.aiEnabled === false) {
-    throw new AIProviderDisabledError('AI assistance is off — set "aiEnabled": true in config/settings.json');
-  }
-
-  const url = opts.url || config.ollamaUrl || 'http://127.0.0.1:11434';
-  const model = opts.model || config.ollamaModel || 'llama3.1:8b';
-  const timeoutMs = opts.timeoutMs ?? config.ollamaTimeoutMs ?? 60000;
-  const keepAlive = opts.keepAlive ?? config.ollamaKeepAlive ?? '60s';
+  const { url, model, timeoutMs, keepAlive } = ollamaSettings(opts);
 
   if (!guessedScorer || !Array.isArray(candidates) || candidates.length === 0) {
     return { player: null, candidateIndex: null, confidence: 0, reasoning: 'No candidates to choose from.', model };
@@ -145,54 +205,13 @@ ${noneIndex}. None of these — the guess is not any of the players above
 
 Which option did the user mean? Answer with its number.`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  let response;
-  try {
-    response = await fetch(`${url}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model,
-        stream: false,
-        format: SCORER_SCHEMA,     // schema-constrained decoding — valid JSON guaranteed
-        options: {
-          temperature: 0,   // same input -> same suggestion, run to run
-          num_predict: 150, // hard stop: a runaway generation must not hang the UI
-        },
-        // How long the model stays resident after a call. Kept SHORT by default:
-        // an 8B model at Q4 occupies ~5 GB, which on an 8 GB card is most of it,
-        // and this runs on a machine that is also used for games. Raise
-        // ollamaKeepAlive in config/settings.json if you would rather trade VRAM
-        // for not paying the ~50s reload during a long review session.
-        keep_alive: keepAlive,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-    });
-  } catch (error) {
-    if (error.name === 'AbortError') throw new Error(`Ollama timed out after ${timeoutMs}ms (model "${model}")`);
-    throw new Error(`Could not reach Ollama at ${url} — is it running? (${error.message})`);
-  } finally {
-    clearTimeout(timer);
-  }
-
-  if (!response.ok) {
-    const body = await response.text().catch(() => '');
-    throw new Error(`Ollama returned ${response.status}: ${body.slice(0, 200)}`);
-  }
-
-  const payload = await response.json();
-  let parsed;
-  try {
-    parsed = JSON.parse(payload.message?.content ?? '');
-  } catch {
-    throw new Error(`Ollama returned unparseable JSON: ${String(payload.message?.content).slice(0, 200)}`);
-  }
+  const parsed = await ollamaChat({
+    url, model, timeoutMs, keepAlive,
+    schema: SCORER_SCHEMA,
+    numPredict: 150, // hard stop: a runaway generation must not hang the UI
+    system: SYSTEM_PROMPT,
+    user: userPrompt,
+  });
 
   // Trust nothing: the index must land inside the candidate list we supplied.
   // `noneIndex` (and anything out of range) means no suggestion.

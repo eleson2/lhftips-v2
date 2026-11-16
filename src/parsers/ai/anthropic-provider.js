@@ -3,7 +3,7 @@ import { AIProviderDisabledError } from './errors.js';
 
 // One JSON object back from the model, guaranteed to match this shape by
 // output_config.format (structured outputs) — no free-text scraping needed.
-const GUESS_SCHEMA = {
+export const GUESS_SCHEMA = {
   type: 'object',
   properties: {
     is_guess: {
@@ -36,7 +36,7 @@ const GUESS_SCHEMA = {
   additionalProperties: false
 };
 
-const SYSTEM_PROMPT = `You extract hockey score predictions ("guesses") from Luleå HF forum posts.
+export const SYSTEM_PROMPT = `You extract hockey score predictions ("guesses") from Luleå HF forum posts.
 
 The expected guess format is: "YYYY-MM-DD, Home Team - Away Team, X-Y, Scorer Name"
 — but forum posters deviate constantly: wrong separators, missing punctuation,

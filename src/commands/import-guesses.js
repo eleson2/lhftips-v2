@@ -132,7 +132,7 @@ export async function importGuesses(csvFile, options = {}) {
           repairedDates++;
           review.add(REVIEW.DATE_REPAIRED, {
             username, date,
-            detail: `wrote ${date}, posted ${timestamp} — imported as ${repair.date} (${homeTeam} vs ${awayTeam})`,
+            detail: `wrote ${date}, posted ${timestamp} — imported as: ${repair.date}, ${homeTeam} - ${awayTeam}, ${homeScore}-${awayScore}${scorer ? ', ' + scorer : ''}`,
             raw: rawText,
           });
         } else if (repair.ambiguous) {

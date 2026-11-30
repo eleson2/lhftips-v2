@@ -1,5 +1,6 @@
 import { upsertMatch, getMatch, getGoalscorers, clearGoalscorers, addGoalscorer } from '../db/queries.js';
-import { scrapeSchedule, scrapeGameEvents } from '../scrapers/swehockey-scraper.js';
+import { scrapeSchedule, scrapeGameEvents, scrapeGameLineup } from '../scrapers/swehockey-scraper.js';
+import { loadLineups, saveLineups, hasLineup, setLineup } from '../utils/lineups.js';
 import { loadConfig, validateConfig, extractScheduleId } from '../config.js';
 
 /**
@@ -129,9 +130,43 @@ export async function scrapeResults(options = {}) {
 
     if (needGoalscorers.length === 0) {
       console.log('Nothing new to fetch.');
-      return;
+    } else {
+      await fetchGoalscorers(needGoalscorers);
     }
 
+    await fetchLineups(matches);
+  }
+}
+
+/**
+ * Store who dressed in every played game not yet on file. Lineups are final
+ * once a game is played, so each is fetched once; this also backfills games
+ * scraped before lineups were kept. They let the scorer check tell an opponent
+ * who did not score (a plain miss) from a name nobody can place.
+ */
+async function fetchLineups(matches) {
+  const store = loadLineups();
+  const missing = matches.filter(m => m.swehockeyGameId && m.homeScore !== null && !hasLineup(store, m.swehockeyGameId));
+  if (missing.length === 0) return;
+
+  console.log(`\nScraping lineups for ${missing.length} game(s)...`);
+  let fetched = 0;
+  for (const match of missing) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const names = await scrapeGameLineup(match.swehockeyGameId);
+      if (names.length === 0) continue;
+      setLineup(store, match.swehockeyGameId, names);
+      fetched++;
+    } catch (error) {
+      console.error(`  Error scraping lineup ${match.swehockeyGameId}:`, error.message);
+    }
+  }
+  saveLineups(store);
+  console.log(`  Lineups stored: ${fetched}`);
+}
+
+async function fetchGoalscorers(needGoalscorers) {
     console.log(`\nScraping goalscorers for ${needGoalscorers.length} game(s)...`);
 
     let goalsCount = 0;
@@ -175,7 +210,6 @@ export async function scrapeResults(options = {}) {
     console.log(`\nGoalscorers:`);
     console.log(`  Total goals: ${goalsCount}`);
     console.log(`  Matches with goals: ${matchesWithGoals}`);
-  }
 }
 
 export default scrapeResults;

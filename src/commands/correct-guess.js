@@ -275,7 +275,7 @@ export async function correctGuess(action, username, timestamp, text, options = 
       process.exit(1);
     }
     rows.push(guessToCsvRow(g, username, timestamp, postId));
-    console.log(`  ${g.date}  ${g.homeTeam} ${g.homeScore}-${g.awayScore} ${g.awayTeam}${g.scorer ? '  (' + g.scorer + ')' : ''}`);
+    console.log(`  ${g.date}, ${g.homeTeam} - ${g.awayTeam}, ${g.homeScore}-${g.awayScore}${g.scorer ? ', ' + g.scorer : ''}`);
   }
 
   setCorrection(store, {

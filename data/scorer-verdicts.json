@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "verdicts": {
+    "nallephu|2026-10-01|linköping hc|luleå hf": {
+      "username": "NallePhu",
+      "date": "2026-10-01",
+      "homeTeam": "Linköping HC",
+      "awayTeam": "Luleå HF",
+      "guessedScorer": "Shinni",
+      "verdict": "incorrect",
+      "resolvedTo": null,
+      "note": "Shinni = Brendan Shinnimin",
+      "decidedAt": "2026-11-30T17:05:58.084Z",
+      "ai": null
+    },
+    "puckad|2026-09-26|brynäs if|luleå hf": {
+      "username": "Puckad",
+      "date": "2026-09-26",
+      "homeTeam": "Brynäs IF",
+      "awayTeam": "Luleå HF",
+      "guessedScorer": "ponta",
+      "verdict": "incorrect",
+      "resolvedTo": null,
+      "note": "ponta = Pontus Andreasson",
+      "decidedAt": "2026-11-30T17:05:58.082Z",
+      "ai": null
+    }
+  }
+}

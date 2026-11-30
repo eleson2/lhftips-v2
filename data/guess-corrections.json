@@ -277,6 +277,94 @@
       "note": "",
       "decidedAt": "2026-11-16T19:54:44.352Z"
     },
+    "p416455": {
+      "username": "Hjalmar_Vuopio",
+      "timestamp": "2026-11-14T16:13:00",
+      "postId": 416455,
+      "kind": "fixed",
+      "rows": [
+        "Hjalmar_Vuopio,2026-11-14T16:13:00,2026-11-14,Luleå HF,Färjestad BK,2,1,Andreasson,\"2026-11-14, Luleå HF - Färjestad BK, 2-1, Andreasson\",416455"
+      ],
+      "originalText": "Hjalmar_Vuopio skrev:2026-11-14, Luleå-Färjestad, 2-1, Andreasson Andersson skadad enl. källor till Jiglund. Tar Hedqvist som målskytt istället",
+      "note": "",
+      "decidedAt": "2026-11-29T21:31:20.841Z"
+    },
+    "p416593": {
+      "username": "Puckad",
+      "timestamp": "2026-11-17T00:03:00",
+      "postId": 416593,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "Ställning i tipstävlingen efter omgång 16 (2026-11-14) PlNamnPoängSenastOmgFullPPGMålskResult1Metheuz3221512.13622Sigge752611501.73323storeken2001501.33304Bamsefar19-1401.36415NallePhu1811301.38206makkanmakkan1701501.13217HarryHaffa1601101.45218LulefanGBG1501501.0209Redbear1501501.02110Puckad100120",
+      "note": "",
+      "decidedAt": "2026-11-29T21:32:10.484Z"
+    },
+    "p416681": {
+      "username": "Puckad",
+      "timestamp": "2026-11-19T19:48:00",
+      "postId": 416681,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "reserverat",
+      "note": "",
+      "decidedAt": "2026-11-29T21:32:21.960Z"
+    },
+    "p416835": {
+      "username": "Puckad",
+      "timestamp": "2026-11-21T15:44:00",
+      "postId": 416835,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "reserverat",
+      "note": "",
+      "decidedAt": "2026-11-29T21:32:24.223Z"
+    },
+    "p417260": {
+      "username": "LulefanGBG",
+      "timestamp": "2026-11-28T13:35:00",
+      "postId": 417260,
+      "kind": "fixed",
+      "rows": [
+        "LulefanGBG,2026-11-28T13:35:00,2026-11-28,Luleå HF,Rögle BK,3,2,Sjöström,\"2026-11-28, Luleå HF - Rögle BK, 3-2, Sjöström\",417260"
+      ],
+      "originalText": "2026-11-28, Luleå - Rögle, 3 - 2. Sjöström",
+      "note": "",
+      "decidedAt": "2026-11-29T20:14:25.268Z"
+    },
+    "p417272": {
+      "username": "Redbear",
+      "timestamp": "2026-11-28T16:55:00",
+      "postId": 417272,
+      "kind": "fixed",
+      "rows": [
+        "Redbear,2026-11-28T16:55:00,2026-11-28,Luleå HF,Rögle BK,4,2,Koppanen,\"2026-11-28, Luleå HF - Rögle BK, 4-2, Koppanen\",417272"
+      ],
+      "originalText": "2026-11-28, Luleå-Rögle, 4-2. Koppanen",
+      "note": "",
+      "decidedAt": "2026-11-29T21:25:26.733Z"
+    },
+    "p417284": {
+      "username": "Puckad",
+      "timestamp": "2026-11-28T18:29:00",
+      "postId": 417284,
+      "kind": "dismissed",
+      "rows": [],
+      "originalText": "reserverat",
+      "note": "",
+      "decidedAt": "2026-11-29T21:32:25.524Z"
+    },
+    "p417285": {
+      "username": "Puckad",
+      "timestamp": "2026-11-28T18:30:00",
+      "postId": 417285,
+      "kind": "fixed",
+      "rows": [
+        "Puckad,2026-11-28T18:30:00,2026-11-28,Luleå HF,Rögle BK,4,2,Bernhardt,\"2026-11-28, Luleå HF - Rögle BK, 4-2, Bernhardt\",417285"
+      ],
+      "originalText": "Metheuz skrev:2026-11-28, Luleå - Rögle, 4-2, Bernhardt Fick 7 poäng på förra matchen (tyvärr), vad har hänt med rättningarna sista tiden?ingenting",
+      "note": "",
+      "decidedAt": "2026-11-29T21:32:02.328Z"
+    },
     "pm|2023-09-28t18:00:00": {
       "username": "PM",
       "timestamp": "2023-09-28T18:00:00",
@@ -287,7 +375,7 @@
       ],
       "originalText": "2023-09-08, Luleå-HV71, 3-2, Omark",
       "note": "date 2023-09-08 -> 2023-09-28",
-      "decidedAt": "2026-11-16T20:44:24.976Z"
+      "decidedAt": "2026-11-29T21:23:16.872Z"
     },
     "redbear|2023-09-28t17:12:00": {
       "username": "Redbear",
@@ -299,7 +387,7 @@
       ],
       "originalText": "2023-09-08, Luleå-HV71, 5-1, Tyrväinen",
       "note": "date 2023-09-08 -> 2023-09-28",
-      "decidedAt": "2026-11-16T20:44:24.975Z"
+      "decidedAt": "2026-11-29T21:23:16.872Z"
     }
   }
 }

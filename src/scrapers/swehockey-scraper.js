@@ -204,6 +204,41 @@ export async function scrapeGameEvents(gameId) {
 }
 
 /**
+ * Parse the line-up page: every dressed player, both teams.
+ * Each player is a `div.lineUpPlayer` reading "36. Ölund, Linus" (position
+ * suffixes like "(LW)" may follow). Returned as "Linus Ölund".
+ * @param {cheerio.CheerioAPI} $
+ * @returns {string[]}
+ */
+export function parseLineupPage($) {
+  const names = new Set();
+  $('div.lineUpPlayer').each((i, el) => {
+    const text = $(el).text().replace(/\s+/g, ' ').replace(/\([^)]*\)/g, '').trim();
+    const m = text.match(/^\d+\.\s*([^,]+?)\s*,\s*(.+?)\s*$/u);
+    if (m) names.add(`${m[2]} ${m[1]}`);
+    else if (/^\d+\.\s*\S/.test(text)) names.add(text.replace(/^\d+\.\s*/, ''));
+  });
+  return [...names];
+}
+
+/**
+ * Scrape the line-ups of a game.
+ * @param {number} gameId - Swehockey game ID
+ * @returns {Promise<string[]>} player names, both teams
+ */
+export async function scrapeGameLineup(gameId) {
+  const response = await axios.get(`${BASE_URL}/Game/LineUps/${gameId}`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml',
+      'Accept-Language': 'sv-SE,sv;q=0.9,en;q=0.8'
+    },
+    timeout: 30000
+  });
+  return parseLineupPage(cheerio.load(response.data));
+}
+
+/**
  * Scrape full details for all matches in a season
  * @param {number} scheduleId - Swehockey schedule ID
  * @param {object} options - Options

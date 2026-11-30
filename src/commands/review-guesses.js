@@ -32,7 +32,7 @@ function validateFixText(text, defaultYear) {
     return {
       ok: true,
       guess: g,
-      summary: `${g.date}  ${g.homeTeam} ${g.homeScore}-${g.awayScore} ${g.awayTeam}${g.scorer ? '  (' + g.scorer + ')' : ''}`
+      summary: `${g.date}, ${g.homeTeam} - ${g.awayTeam}, ${g.homeScore}-${g.awayScore}${g.scorer ? ', ' + g.scorer : ''}`
     };
   });
   return { ok: results.length > 0 && results.every(r => r.ok), lines: results };

@@ -2,6 +2,7 @@ import { getMatches, getGuessesByMatch, getGoalscorers } from '../db/queries.js'
 import { matchScorer, isKnownPlayer } from './player-matcher.js';
 import { findVerdict } from './scorer-verdicts.js';
 import { loadSuggestions, getSuggestion } from './scorer-suggestions.js';
+import { allLineupPlayers } from './lineups.js';
 
 /**
  * How a scorer guess currently stands, before any human judgement.
@@ -42,13 +43,15 @@ export function scorerCandidates(allGoalscorers) {
 }
 
 /**
- * Everyone who has scored in any game in the database — both teams, every
- * game. A guessed name equal to one of these identifies a real player even
- * when the registry (Luleå's roster) does not know them.
+ * Everyone who has scored in any game in the database, plus everyone who
+ * dressed in a game whose lineup is stored — both teams, every game. A guessed
+ * name equal to one of these identifies a real player even when the registry
+ * (Luleå's roster) does not know them, so an opponent who played but did not
+ * score is a plain miss rather than a name to ask about.
  * @returns {Promise<Set<string>>}
  */
 export async function seasonScorers() {
-  const names = new Set();
+  const names = allLineupPlayers();
   for (const m of await getMatches(null, null)) {
     for (const g of await getGoalscorers(m.id)) names.add(g.player_name);
   }

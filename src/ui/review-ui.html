@@ -34,6 +34,9 @@
   .preview { font-size: .85rem; margin: .4rem 0 .6rem; min-height: 1.3em; }
   .preview .ok { color: var(--ok); }
   .preview .bad { color: var(--bad); }
+  .preview .pick { cursor: pointer; }
+  .preview .pick:hover { text-decoration: underline; }
+  .ta-label { font-size: .8rem; color: var(--muted); margin-bottom: .2rem; }
   .actions { display: flex; gap: .6rem; align-items: center; }
   button { font: inherit; font-size: .9rem; border-radius: 6px; padding: .35rem 1rem; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
   button.fix { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
@@ -148,6 +151,7 @@ function render(items, file) {
     }
     card.appendChild(badges);
 
+    card.appendChild(el('div', 'ta-label', 'Corrected line(s) — edit freely, one guess per line'));
     const ta = el('textarea');
     ta.value = item.diagnosis.suggestion;
     ta.rows = Math.max(1, item.diagnosis.suggestion.split('\n').length);
@@ -159,7 +163,10 @@ function render(items, file) {
     const actions = el('div', 'actions');
     const fixBtn = el('button', 'fix', 'Save fix');
     const dismissBtn = el('button', '', 'Dismiss (not a guess)');
+    const normBtn = el('button', '', 'Use parsed form');
+    normBtn.title = 'Replace the text with the parsed lines shown above, then keep editing';
     actions.appendChild(fixBtn);
+    actions.appendChild(normBtn);
     actions.appendChild(dismissBtn);
 
     // Only offered for lines the local parser genuinely couldn't handle —
@@ -176,20 +183,43 @@ function render(items, file) {
     if (aiBtn) card.appendChild(aiNote);
 
     let timer = null;
+    let parsed = [];
+    function setText(text) {
+      ta.value = text;
+      ta.rows = Math.max(1, text.split('\n').length);
+      ta.focus();
+      validate();
+    }
     async function validate() {
       try {
         const r = await api('/api/preview', { text: ta.value });
         preview.replaceChildren();
-        for (const line of r.lines) {
+        parsed = r.lines;
+        r.lines.forEach((line, i) => {
           const d = el('div', line.ok ? 'ok' : 'bad', (line.ok ? '✓ ' : '✗ ') + line.summary);
+          if (line.ok) {
+            d.classList.add('pick');
+            d.title = 'Click to put this parsed line into the edit box';
+            d.addEventListener('click', () => {
+              const src = ta.value.split(/\r?\n/).filter(l => l.trim());
+              src[i] = line.summary;
+              setText(src.join('\n'));
+            });
+          }
           preview.appendChild(d);
-        }
+        });
         fixBtn.disabled = !r.ok;
+        normBtn.disabled = !r.lines.some(l => l.ok);
       } catch (e) {
         preview.replaceChildren(el('div', 'bad', e.message));
         fixBtn.disabled = true;
+        normBtn.disabled = true;
       }
     }
+    normBtn.addEventListener('click', () => {
+      const src = ta.value.split(/\r?\n/).filter(l => l.trim());
+      setText(src.map((l, i) => parsed[i] && parsed[i].ok ? parsed[i].summary : l).join('\n'));
+    });
     ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(validate, 300); });
     validate();
 

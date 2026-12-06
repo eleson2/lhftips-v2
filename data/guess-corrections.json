@@ -365,6 +365,18 @@
       "note": "",
       "decidedAt": "2026-11-29T21:32:02.328Z"
     },
+    "p417416": {
+      "username": "storeken",
+      "timestamp": "2026-12-03T17:01:00",
+      "postId": 417416,
+      "kind": "fixed",
+      "rows": [
+        "storeken,2026-12-03T17:01:00,2026-12-03,Örebro HK,Luleå HF,3,4,David Lövgren,\"2026-12-03, Örebro HK - Luleå HF, 3-4, David Lövgren\",417416"
+      ],
+      "originalText": "storeken skrev:2026-12-03, Örebro - Luleå, 3-4, Anton Levtchi Levtchi är tydligen inte med ikväll, så byter min målskytt. Nytt tips: 2026-12-03, Örebro - Luleå, 3-4, David Lövgren",
+      "note": "",
+      "decidedAt": "2026-12-06T21:36:08.828Z"
+    },
     "pm|2023-09-28t18:00:00": {
       "username": "PM",
       "timestamp": "2023-09-28T18:00:00",

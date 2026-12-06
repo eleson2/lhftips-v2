@@ -4,7 +4,7 @@ import { extractGuessesFromPost, startsWithDate } from '../parsers/guess-parser.
 import { loadConfig } from '../config.js';
 import { loadScrapeState, saveScrapeState } from '../utils/scrape-state.js';
 import { guessToCsvRow, postKeysOf, removeRowsForPosts, CSV_HEADER, CSV_COLUMNS } from '../utils/csv.js';
-import { commentLine, skippedLine } from '../utils/review-file.js';
+import { commentLine, skippedLine, nodateLine } from '../utils/review-file.js';
 import { loadCorrections, applyCorrection, REVIEW_TEXT_LIMIT } from '../utils/guess-corrections.js';
 
 /**
@@ -104,6 +104,7 @@ export async function scrapeGuesses(options = {}) {
   const csvValidRows = [];
   const csvInvalidRows = [];
   const csvSkippedRows = [];
+  const csvNodateRows = [];
   // The saved cursor is a high-water mark. A rewind re-reads old posts but must
   // not drag the cursor backwards afterwards, or the next ordinary run would
   // re-read them all over again.
@@ -121,10 +122,11 @@ export async function scrapeGuesses(options = {}) {
   for (const post of newPosts) {
     if (post.postId > maxPostIdSeen) maxPostIdSeen = post.postId;
 
-    // Only a post that starts with a date and quotes nobody is taken for a
-    // guess. Anything else is still raised for review, marked [skipped] as
-    // probably chat, so a guess in an unexpected shape is never lost (a saved
-    // manual correction still wins).
+    // Only a post that starts with a full YYYY?MM?DD date and quotes nobody is
+    // taken for a guess. A quoting post is still raised for review, marked
+    // [skipped] - people quote a guess and then post their own below it. A
+    // post with no date and no quote is kept as a [nodate] line but never
+    // reviewed (a saved manual correction still wins over both).
     const isGuessPost = !post.hasQuote && startsWithDate(post.content);
     const guesses = isGuessPost ? extractGuessesFromPost(post.content, defaultYear) : [];
     const parsedRows = guesses.map(g => guessToCsvRow(g, post.username, post.timestamp, post.postId));
@@ -155,10 +157,12 @@ export async function scrapeGuesses(options = {}) {
         post.content.substring(0, REVIEW_TEXT_LIMIT)
       ));
     } else if (!isGuessPost && post.content.trim()) {
-      csvSkippedRows.push(skippedLine(
-        post.username, post.timestamp, post.postId,
-        post.content.substring(0, REVIEW_TEXT_LIMIT)
-      ));
+      const text = post.content.substring(0, REVIEW_TEXT_LIMIT);
+      if (post.hasQuote) {
+        csvSkippedRows.push(skippedLine(post.username, post.timestamp, post.postId, text));
+      } else {
+        csvNodateRows.push(nodateLine(post.username, post.timestamp, post.postId, text));
+      }
     }
   }
 
@@ -176,10 +180,11 @@ export async function scrapeGuesses(options = {}) {
   console.log(`\nParsed guesses:`);
   console.log(`  Valid: ${csvValidRows.length}`);
   console.log(`  Invalid (marked with #): ${csvInvalidRows.length}`);
-  console.log(`  Probably not a guess (marked #[skipped]): ${csvSkippedRows.length}`);
+  console.log(`  Quoting someone, needs a look (marked #[skipped]): ${csvSkippedRows.length}`);
+  console.log(`  No date, not a guess (kept as #[nodate], not reviewed): ${csvNodateRows.length}`);
 
   // Combine all rows
-  const allCsvRows = [...csvValidRows, ...csvInvalidRows, ...csvSkippedRows];
+  const allCsvRows = [...csvValidRows, ...csvInvalidRows, ...csvSkippedRows, ...csvNodateRows];
 
   // A file written before post_id existed gets the wider header, so the rows
   // appended below are read under the right column names. Existing rows keep

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { parseGuess, parseDate, parseScore, parseTeams, extractGuessesFromPost } from '../src/parsers/guess-parser.js';
+import { parseGuess, parseDate, parseScore, parseTeams, extractGuessesFromPost, startsWithDate } from '../src/parsers/guess-parser.js';
 
 describe('parseDate', () => {
   test('parses YYYY-MM-DD format', () => {
@@ -207,5 +207,16 @@ describe('extractGuessesFromPost', () => {
     const postText = 'This is just a regular post without any guesses.';
     const guesses = extractGuessesFromPost(postText, 2023);
     assert.strictEqual(guesses.length, 0);
+  });
+});
+
+describe('startsWithDate (full YYYY?MM?DD once whitespace is removed)', () => {
+  test('accepts full dates with any separator and spacing', () => {
+    for (const t of ['2026-12-05, Luleå - Rögle, 3-2', '2026 - 12 - 05 Luleå', '2026/12/05', '2026.12.05', ' 2026-12-05'])
+      assert.strictEqual(startsWithDate(t), true, t);
+  });
+  test('rejects short dates, scores and chat', () => {
+    for (const t of ['12/05 Luleå - Rögle 3-2', '5-12-2026', '3-2 Luleå', '2026-12-5', 'reserverat', '', null])
+      assert.strictEqual(startsWithDate(t), false, String(t));
   });
 });

@@ -11,10 +11,14 @@ export const MARK_DISMISSED = '#[dismissed]';
 // Raised for a human verdict all the same, so a guess written in an
 // unexpected shape is never silently thrown away.
 export const MARK_SKIPPED = '#[skipped]';
+// A post that quotes nobody and does not start with a full YYYY?MM?DD date.
+// Never a guess and never raised for review, but kept in the file so nothing
+// is thrown away: delete the marker by hand to send it to review after all.
+export const MARK_NODATE = '#[nodate]';
 
 /** A comment line with any [marker] removed, starting at the username. */
 function unmarked(line) {
-  return line.replace(/^#(?:\[(?:fixed|dismissed|skipped)\])?/, '');
+  return line.replace(/^#(?:\[(?:fixed|dismissed|skipped|nodate)\])?/, '');
 }
 
 /** Re-mark a comment line, whatever marker it had before. */
@@ -43,18 +47,24 @@ export function skippedLine(username, timestamp, postId, content) {
   return MARK_SKIPPED + commentLine(username, timestamp, postId, content).slice(1);
 }
 
+/** The same line for a post with no date, kept but never reviewed. */
+export function nodateLine(username, timestamp, postId, content) {
+  return MARK_NODATE + commentLine(username, timestamp, postId, content).slice(1);
+}
+
 /**
  * Parse an unhandled review-comment line.
  * Formats: "#Username: content"  (legacy)
  *          "#Username @2026-09-19T18:00:00: content"
  *          "#Username @2026-09-19T18:00:00 p413325: content"
  *          "#[skipped]Username @...: content"  (probably not a guess)
- * Returns null for non-comment lines and already-handled ([fixed]/[dismissed]) lines.
+ * Returns null for non-comment lines, already-handled ([fixed]/[dismissed])
+ * lines and [nodate] lines, which are never reviewed.
  * `skipped` is true for a post the scraper did not take for a guess.
  */
 export function parseCommentLine(line) {
   if (!line || !line.startsWith('#')) return null;
-  if (line.startsWith(MARK_FIXED) || line.startsWith(MARK_DISMISSED)) return null;
+  if (line.startsWith(MARK_FIXED) || line.startsWith(MARK_DISMISSED) || line.startsWith(MARK_NODATE)) return null;
 
   const head = parseCommentHead(line);
   return head && { ...head, skipped: line.startsWith(MARK_SKIPPED) };

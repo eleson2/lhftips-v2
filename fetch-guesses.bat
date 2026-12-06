@@ -11,7 +11,8 @@ rem    fetch-guesses.bat        scrape, warn about unparsed posts, import
 rem    fetch-guesses.bat -r     same, but open the review UI when there is something
 rem                       to fix or grade (close it with Ctrl+C to continue the import)
 rem
-rem  Posts that don't look like a guess (no leading date, or quoting someone)
+rem  Posts with no leading YYYY-MM-DD date are kept as "#[nodate]" lines and
+rem  never reviewed. Posts quoting someone
 rem  are written as "#[skipped]" lines and graded in the same review UI:
 rem  dismiss the chat, fix any that are guesses after all.
 rem
@@ -38,7 +39,7 @@ if errorlevel 1 goto :fail
 call :count_unparsed
 call :count_skipped
 echo.
-if %SKIPPED% GTR 0 echo %SKIPPED% post/posts look like chat, not guesses - grade them in the review UI.
+if %SKIPPED% GTR 0 echo %SKIPPED% post/posts quote someone - check them in the review UI.
 if %UNPARSED% EQU 0 if %SKIPPED% GTR 0 if "%REVIEW%"=="1" goto :parsed_review
 if %UNPARSED% EQU 0 goto :parsed_clean
 if "%REVIEW%"=="1" goto :parsed_review

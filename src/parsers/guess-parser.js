@@ -56,13 +56,15 @@ export function parseDate(dateStr, year = new Date().getFullYear()) {
 }
 
 /**
- * A guess post starts with the game's date ("2026-10-10", "2026 - 10 - 10",
- * "10/10"). Posts that don't are chat, standings or reservations.
+ * A guess post starts with the game's full date: YYYY?MM?DD once whitespace is
+ * removed ("2026-10-10", "2026 - 10 - 10", "2026/10/10"). Anything else - a
+ * short "10/10", a bare score, chat, standings, "reserverat" - is not a guess.
+ * Every accepted guess of 2026-27 already has this shape.
  * @param {string} postText
  * @returns {boolean}
  */
 export function startsWithDate(postText) {
-  return /^\d{1,4}\s*[-/.]\s*\d{1,2}/.test((postText || '').trim());
+  return /^\d{4}\D\d{2}\D\d{2}/.test((postText || '').replace(/\s+/g, ''));
 }
 
 /**

@@ -1,7 +1,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import {
-  parseCommentLine, commentLine, skippedLine, listPending, applyFix, applyDismiss, MARK_FIXED, MARK_DISMISSED, MARK_SKIPPED
+  parseCommentLine, commentLine, skippedLine, listPending, applyFix, applyDismiss, MARK_FIXED, MARK_DISMISSED, MARK_SKIPPED,
+  nodateLine, MARK_NODATE
 } from '../src/utils/review-file.js';
 
 describe('parseCommentLine', () => {
@@ -159,5 +160,19 @@ describe('[skipped] lines (posts that did not look like a guess)', () => {
     const f = applyFix([line], 0, line, ['row'])
     assert.ok(f[0].startsWith(MARK_FIXED + 'Redbear @'));
     assert.strictEqual(f[1], 'row');
+  });
+});
+
+describe('[nodate] lines (no date, no quote: kept but never reviewed)', () => {
+  const line = nodateLine('Puckad', '2026-12-05T17:12:00', 417700, 'reserverat');
+
+  test('carry the marker and are not pending', () => {
+    assert.ok(line.startsWith(MARK_NODATE + 'Puckad @'));
+    assert.strictEqual(parseCommentLine(line), null);
+    assert.deepStrictEqual(listPending(['username,x', line]), []);
+  });
+
+  test('become pending again once the marker is removed by hand', () => {
+    assert.strictEqual(parseCommentLine('#' + line.slice(MARK_NODATE.length)).username, 'Puckad');
   });
 });
